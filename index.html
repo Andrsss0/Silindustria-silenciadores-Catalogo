@@ -1,0 +1,371 @@
+# Silindustria-Catalogo
+Aplicacion de catalogo para empresa de silenciadores
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Silindustria - Catálogo Digital de Silenciadores y Sistemas de Escape</title>
+  <meta name="description" content="Fabricación y distribución de silenciadores automotrices e industriales. Cotiza silenciosos para autos y plantas eléctricas." />
+  <!-- Open Graph -->
+  <meta property="og:title" content="Silindustria - Catálogo Digital" />
+  <meta property="og:description" content="Silenciadores automotrices, deportivos y sistemas de escape industriales. Cotiza ahora." />
+  <meta property="og:type" content="website" />
+  <!-- Manifest para PWA -->
+  <link rel="manifest" href="/manifest.json" />
+  <!-- Tailwind desde CDN (ideal: compilar para producción) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { red: '#DC2626', darkred: '#991B1B', dark: '#0F172A', slate: '#1E293B' }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    /* Pequeño ajuste para el backdrop del modal */
+    .backdrop { background: rgba(2,6,23,0.6); }
+    /* Smooth card hover */
+    .card-focus:focus { outline: 3px solid rgba(220,38,38,0.25); outline-offset: 3px; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-brand-slate border-b border-slate-700 sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-brand-red p-2 rounded-lg text-white" aria-hidden="true">
+          <i class="fa-solid fa-fire-flame-curved text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-xl text-white tracking-wide">SILINDUSTRIA</h1>
+          <p class="text-xs text-slate-400 flex items-center gap-1">
+            <i class="fa-solid fa-location-dot text-brand-red" aria-hidden="true"></i>
+            <span>Lagunillas, Mérida</span>
+          </p>
+        </div>
+      </div>
+      <a href="https://www.instagram.com/silindustriasilenciadores/" target="_blank" rel="noopener noreferrer"
+         class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 transition">
+        <i class="fa-brands fa-instagram text-pink-500" aria-hidden="true"></i>
+        <span>@silindustriasilenciadores</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="bg-gradient-to-r from-brand-dark via-brand-slate to-brand-dark border-b border-slate-800 py-10 px-4 text-center">
+    <div class="max-w-4xl mx-auto space-y-3">
+      <span class="bg-brand-red/20 text-brand-red border border-brand-red/40 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">Fabricantes Directos</span>
+      <h2 class="text-3xl md:text-5xl font-black text-white">Catálogo Digital de Sistemas de Escape</h2>
+      <p class="text-slate-300 text-sm md:text-base max-w-2xl mx-auto">Especialistas en silenciadores automotrices, deportivos y sistemas de escape industriales para plantas eléctricas de respaldo.</p>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <main class="max-w-7xl mx-auto px-4 py-8 flex-grow">
+    <div class="flex flex-col md:flex-row gap-4 justify-between items-center mb-8">
+      <!-- Buscador con etiqueta visible -->
+      <label for="searchInput" class="sr-only">Buscar productos</label>
+      <div class="relative w-full md:w-96">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+        <input id="searchInput" type="search" inputmode="search" placeholder="Buscar por pieza, medida, KVA o modelo..."
+          class="w-full bg-slate-800 border border-slate-700 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-red transition" />
+      </div>
+
+      <!-- Categorías -->
+      <div id="categoryBar" class="flex flex-wrap gap-2 w-full md:w-auto" role="toolbar" aria-label="Filtrar por categoría">
+        <button class="cat-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-brand-red text-white" data-cat="all" aria-pressed="true">Todos</button>
+        <button class="cat-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-slate-800 text-slate-300" data-cat="automotriz" aria-pressed="false">🚗 Automotriz</button>
+        <button class="cat-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-slate-800 text-slate-300" data-cat="plantas" aria-pressed="false">⚡ Plantas Eléctricas</button>
+        <button class="cat-btn px-4 py-2 rounded-xl text-sm font-medium transition bg-slate-800 text-slate-300" data-cat="accesorios" aria-pressed="false">🛠️ Accesorios</button>
+      </div>
+    </div>
+
+    <!-- Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" aria-live="polite"></div>
+
+    <!-- No results -->
+    <div id="noResults" class="hidden text-center py-16">
+      <i class="fa-solid fa-box-open text-5xl text-slate-600 mb-3" aria-hidden="true"></i>
+      <p class="text-slate-400 text-lg">No se encontraron productos que coincidan con tu búsqueda.</p>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-brand-slate border-t border-slate-800 py-6 px-4 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+      <div>
+        <p class="font-semibold text-slate-200">SILINDUSTRIA C.A. - Planta Lagunillas</p>
+        <p>Zona Industrial Lagunillas, Municipio Sucre, Estado Mérida, Venezuela.</p>
+      </div>
+      <div class="text-center md:text-right">
+        <p>Desarrollado para la Cátedra de Desarrollo de Emprendedores</p>
+        <p class="text-brand-red font-mono mt-1">Proyecto Simulado PWA / GitHub Pages</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal de detalles -->
+  <div id="productModal" class="fixed inset-0 hidden items-center justify-center z-50" aria-hidden="true">
+    <div class="absolute inset-0 backdrop backdrop-blur-sm backdrop-filter backdrop-brightness-75 backdrop-saturate-110 backdrop-sepia-0 backdrop-hue-rotate-0 backdrop-contrast-100 backdrop-grayscale-0" tabindex="-1"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="relative max-w-2xl w-full mx-4 bg-slate-900 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div class="p-6">
+        <div class="flex justify-between items-start gap-4">
+          <div>
+            <h3 id="modalTitle" class="text-xl font-bold text-white"></h3>
+            <p id="modalSpecs" class="text-xs text-brand-red font-mono mt-1"></p>
+          </div>
+          <button id="modalCloseBtn" class="text-slate-400 hover:text-slate-200" aria-label="Cerrar diálogo">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p id="modalDesc" class="text-slate-300 text-sm mt-4"></p>
+      </div>
+      <div class="p-4 bg-slate-900/50 border-t border-slate-800/80 flex gap-2">
+        <a id="modalWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+          Pedir Cotización Directa
+        </a>
+        <button id="modalQuote" class="w-full bg-transparent border border-slate-700 hover:bg-slate-800 text-slate-200 text-xs py-2.5 px-4 rounded-xl transition">Agregar a Solicitud</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPT: datos y lógica -->
+  <script>
+    // ---------- CONFIG ----------
+    // Cambia al número de WhatsApp real en formato internacional sin "+"
+    const WHATSAPP_NUMBER = "584122738725"; // <-- PON AQUÍ EL NÚMERO REAL, e.g. 58412xxxxxxx
+
+    // BASE DE DATOS DE PRODUCTOS
+    const products = [
+      { id: "SIL-01", title: "Silenciador Automotriz Tipo Original", category: "automotriz",
+        specs: "Entrada/Salida: 2\" | Acero Aluminizado anti-corrosión",
+        desc: "Reemplazo de fábrica con atenuación estándar para vehículos particulares (Sedán / SUV).",
+        badge: "Más Vendido", icon: "fa-car" },
+      { id: "SIL-02", title: "Silenciador Deportivo / Alto Flujo", category: "automotriz",
+        specs: "Entrada: 2.25\" - Salida: 2.5\" | Sonido Ronco Deportivo",
+        desc: "Mejora el flujo de gases de escape aumentando eficiencia y brindando sonido agresivo.",
+        badge: "Performance", icon: "fa-gauge-high" },
+      { id: "SIL-03", title: "Resonador Intermedio Acero Inoxidable", category: "automotriz",
+        specs: "Diámetro: 2.5\" | Longitud: 14 pulgadas",
+        desc: "Elimina frecuencias molestas (drone) en el tubo de escape sin frenar la salida de gases.",
+        badge: "Inox 304", icon: "fa-wave-square" },
+      { id: "SIL-04", title: "Convertidor Catalítico Universal OBD-II", category: "automotriz",
+        specs: "Sustrato Cerámico | Hasta 4.0L",
+        desc: "Reducción de emisiones contaminantes y control OBD-II.",
+        badge: "Eco-Friendly", icon: "fa-leaf" },
+      { id: "SIL-05", title: "Silenciador Industrial para Planta Eléctrica (Grado Hospitalario)", category: "plantas",
+        specs: "Capacidad: 50 a 250 KVA | Atenuación: 35-40 dBA",
+        desc: "Diseñado para generadores en zonas residenciales o clínicas. Alta absorción acústica.",
+        badge: "Grado Crítico", icon: "fa-bolt" },
+      { id: "SIL-06", title: "Tubo Flexible Inoxidable para Generador", category: "plantas",
+        specs: "Diámetro: 3\" a 6\" | Doble malla reforzada",
+        desc: "Absorbe vibraciones mecánicas evitando fracturas en tubería rígida.",
+        badge: "Antivibración", icon: "fa-arrows-left-right" },
+      { id: "SIL-07", title: "Sombrerete de Lluvia Industrial (Rain Cap)", category: "plantas",
+        specs: "Diámetros: 2\" a 8\" | Cierre hermético por contrapeso",
+        desc: "Protege el interior del silenciador contra la entrada de agua de lluvia.",
+        badge: "Protección Exterior", icon: "fa-cloud-showers-heavy" },
+      { id: "SIL-08", title: "Manta Térmica de Aislamiento Cerámico", category: "plantas",
+        specs: "Resistencia: Hasta 1000°C | Espesor: 1 pulgada",
+        desc: "Recubrimiento para silenciadores y tubos en casetas o cuartos cerrados.",
+        badge: "Aislante Térmico", icon: "fa-temperature-arrow-up" },
+      { id: "SIL-09", title: "Cola de Escape Cromada Doble Salida", category: "accesorios",
+        specs: "Entrada: 2.25\" | Acabado Espejo Inoxidable",
+        desc: "Accesorio estético para la defensa trasera de vehículos.",
+        badge: "Estética", icon: "fa-gem" },
+      { id: "SIL-10", title: "Kit de Empacaduras y Flanches Reforzados", category: "accesorios",
+        specs: "Pernos de alta resistencia y lámina grafitada",
+        desc: "Garantiza un sello hermético contra fugas de humo y gases en uniones.",
+        badge: "Montaje", icon: "fa-screwdriver-wrench" }
+    ];
+
+    let currentCategory = "all";
+
+    // Utilidad: debounce
+    function debounce(fn, ms = 250) {
+      let t;
+      return (...args) => {
+        clearTimeout(t);
+        t = setTimeout(() => fn(...args), ms);
+      };
+    }
+
+    // RENDER
+    function renderProducts(items) {
+      const grid = document.getElementById('productGrid');
+      const noResults = document.getElementById('noResults');
+      grid.innerHTML = '';
+
+      if (!items.length) {
+        noResults.classList.remove('hidden');
+        return;
+      } else {
+        noResults.classList.add('hidden');
+      }
+
+      items.forEach(product => {
+        const card = document.createElement('article');
+        card.className = "bg-brand-slate border border-slate-800 rounded-2xl overflow-hidden hover:border-slate-600 transition flex flex-col justify-between shadow-md";
+        card.tabIndex = 0;
+        card.setAttribute('aria-labelledby', `title-${product.id}`);
+        card.innerHTML = `
+          <div class="p-5">
+            <div class="flex justify-between items-start mb-3">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">${product.id}</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-brand-red/20 text-brand-red border border-brand-red/30">${product.badge}</span>
+            </div>
+            <div class="text-brand-red text-2xl mb-2" aria-hidden="true"><i class="fa-solid ${product.icon}"></i></div>
+            <h3 id="title-${product.id}" class="font-bold text-lg text-white mb-1">${product.title}</h3>
+            <p class="text-xs text-brand-red font-mono mb-2">${product.specs}</p>
+            <p class="text-slate-400 text-xs leading-relaxed mb-4">${product.desc}</p>
+          </div>
+          <div class="p-4 bg-slate-900/50 border-t border-slate-800/80 flex gap-2">
+            <button class="view-btn w-full bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition card-focus" data-id="${product.id}"><i class="fa-solid fa-eye" aria-hidden="true"></i> Ver detalles</button>
+            <a class="wh-btn w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition" target="_blank" rel="noopener noreferrer"
+               href="${whatsappLink(product)}"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Cotizar</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Genera link de whatsapp seguro (usa WHATSAPP_NUMBER)
+    function whatsappLink(product) {
+      const msg = encodeURIComponent(`Hola Silindustria, me interesa cotizar: ${product.title} (Código: ${product.id}). ¿Tienen disponibilidad y precio?`);
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+    }
+
+    // Filtrado combinado
+    function filterProducts() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = products.filter(p => {
+        const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+        const matchesQuery = !query || (
+          p.title.toLowerCase().includes(query) ||
+          p.specs.toLowerCase().includes(query) ||
+          p.id.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query)
+        );
+        return matchesCat && matchesQuery;
+      });
+      renderProducts(filtered);
+    }
+
+    // Modal accessible
+    const modal = {
+      element: document.getElementById('productModal'),
+      title: document.getElementById('modalTitle'),
+      specs: document.getElementById('modalSpecs'),
+      desc: document.getElementById('modalDesc'),
+      whatsappLink: document.getElementById('modalWhatsapp'),
+      closeBtn: document.getElementById('modalCloseBtn'),
+      prevFocus: null,
+      open(product) {
+        this.prevFocus = document.activeElement;
+        this.title.textContent = product.title;
+        this.specs.textContent = product.specs;
+        this.desc.textContent = product.desc;
+        this.whatsappLink.href = whatsappLink(product);
+        this.element.classList.remove('hidden');
+        this.element.setAttribute('aria-hidden', 'false');
+        this.closeBtn.focus();
+        // ESC para cerrar
+        document.addEventListener('keydown', this._onKey);
+      },
+      close() {
+        this.element.classList.add('hidden');
+        this.element.setAttribute('aria-hidden', 'true');
+        document.removeEventListener('keydown', this._onKey);
+        if (this.prevFocus) this.prevFocus.focus();
+      },
+      _onKey(e) {
+        if (e.key === 'Escape') {
+          modal.close();
+        }
+      }
+    };
+
+    // Inicialización DOMContentLoaded
+    document.addEventListener('DOMContentLoaded', () => {
+      // Render inicial
+      renderProducts(products);
+
+      // Búsqueda con debounce
+      const searchEl = document.getElementById('searchInput');
+      searchEl.addEventListener('input', debounce(filterProducts, 250));
+
+      // Categorías: delegación
+      const catBar = document.getElementById('categoryBar');
+      catBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        setCategory(btn.dataset.cat, btn);
+      });
+      catBar.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const btn = e.target.closest('.cat-btn');
+          if (btn) { e.preventDefault(); setCategory(btn.dataset.cat, btn); }
+        }
+      });
+
+      // Delegación para botones ver detalles / cotizar
+      document.getElementById('productGrid').addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('.view-btn');
+        if (viewBtn) {
+          const id = viewBtn.dataset.id;
+          const prod = products.find(p => p.id === id);
+          if (prod) modal.open(prod);
+        }
+      });
+
+      // Cerrar modal
+      modal.closeBtn.addEventListener('click', () => modal.close());
+      // Botón "Agregar a Solicitud" (placeholder: aquí podrías implementar un carrito/solicitud)
+      document.getElementById('modalQuote').addEventListener('click', () => {
+        alert('Se añadió el producto a tu solicitud (ejemplo). Implementa send/guardar si lo deseas.');
+      });
+
+      // Accessibility: set role and tabIndex on category buttons
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.setAttribute('role', 'button');
+        btn.tabIndex = 0;
+      });
+
+      // Register service worker si disponible
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(err => {
+          console.info('SW registration failed:', err);
+        });
+      }
+    });
+
+    // setCategory maneja estilos y accesibilidad
+    function setCategory(cat, clickedButton = null) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.classList.toggle('bg-brand-red', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-slate-800', !isActive);
+        btn.classList.toggle('text-slate-300', !isActive);
+      });
+      // Después de aplicar la clase, filtrar
+      filterProducts();
+      // Mover foco al botón activo para indicar cambio cuando fue por teclado
+      if (clickedButton) clickedButton.focus();
+    }
+  </script>
+
+</body>
+</html>
